@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 $target = Join-Path $PSScriptRoot 'CodexStatus.exe'
 $desktop = [Environment]::GetFolderPath('Desktop')
 $shortcut = Join-Path $desktop 'Codex Status.lnk'
@@ -13,7 +13,7 @@ try {
     $link.Arguments = ''
     $link.WorkingDirectory = $PSScriptRoot
     $link.IconLocation = "$target,0"
-    $link.Description = 'Codex Status - consommation Codex'
+    $link.Description = 'Codex Status - Codex usage monitor'
     $link.Save()
     $verified = $shell.CreateShortcut($shortcut)
     if ($verified.TargetPath -ne $target) { throw 'Desktop shortcut verification failed.' }

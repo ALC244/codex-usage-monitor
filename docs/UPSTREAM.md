@@ -1,4 +1,4 @@
-> Documentation du projet d’origine [harveyxiacn/codex-usage-monitor](https://github.com/harveyxiacn/codex-usage-monitor), conservée comme référence pour le CLI et Electron.
+> Documentation from the original [harveyxiacn/codex-usage-monitor](https://github.com/harveyxiacn/codex-usage-monitor) project, retained as a reference for the CLI and Electron app.
 
 # codex-usage-monitor
 
@@ -227,13 +227,13 @@ Environment variables:
 
 ## Pricing Notes
 
-Every cost is labeled **API 等价估算** (API-equivalent estimate), using
+Every cost is labeled **API-equivalent estimate** (API-equivalent estimate), using
 **Standard API** text-token prices verified 2026-10-08, not the subscription bill.
 Rates and sources are in `lib/pricing.js` and [docs/MONITOR.md](MONITOR.md).
 
 Only exact, explicitly verified model IDs are priced. Unknown IDs, provider
 prefixes, undocumented snapshots, missing usage, or ambiguous cumulative gaps
-display **不可估算** (unavailable), with JSON `usd: null`. Known-model subtotals
+display **unavailable** (unavailable), with JSON `usd: null`. Known-model subtotals
 remain available as `knownUsd`; they are never presented as a complete total.
 
 Cached reads are separated from uncached input; cache writes are priced when

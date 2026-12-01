@@ -83,7 +83,7 @@ test('all styles preview and terminal text is bounded and sanitized', async () =
   for (const style of STYLES) {
     const output = formatMonitor(s, { style, color: false, columns: 161, rows: 6 });
     assert.match(output, new RegExp('\\[' + style + '\\]'));
-    assert.match(output, /API 等价估算/);
+    assert.match(output, /API-equivalent estimate/);
     assert.ok(output.split('\n').length <= 6);
   }
   assert.equal(clipCells('中ab', 3), '中a');

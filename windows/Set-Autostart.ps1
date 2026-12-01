@@ -1,4 +1,4 @@
-param(
+﻿param(
     [ValidateSet('Enable', 'Disable', 'Status')][string]$Action = 'Status',
     [string]$StartupFolder = [Environment]::GetFolderPath('Startup')
 )
@@ -20,7 +20,7 @@ try {
             $link.Arguments = '--start-minimized'
             $link.WorkingDirectory = $PSScriptRoot
             $link.IconLocation = "$target,0"
-            $link.Description = 'Codex Status - suivi local de consommation'
+            $link.Description = 'Codex Status - local usage monitor'
             $link.Save()
         }
         'Disable' { if (Test-Path -LiteralPath $shortcutPath) { Remove-Item -LiteralPath $shortcutPath } }

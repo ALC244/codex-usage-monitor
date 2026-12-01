@@ -17,7 +17,7 @@ function Find-Node {
         $candidate = Join-Path $package.InstallLocation 'dependencies\node\bin\node.exe'
         if (Test-Path -LiteralPath $candidate) { return $candidate }
     }
-    throw 'Node.js est introuvable. Installez Node.js (version 18 ou plus), puis relancez Codex Status.'
+    throw 'Node.js was not found. Install Node.js 18 or later, then restart Codex Status.'
 }
 
 function New-Text([string]$text, [int]$size = 13, [string]$color = '#A0A0A0') {
@@ -30,16 +30,16 @@ function New-Text([string]$text, [int]$size = 13, [string]$color = '#A0A0A0') {
 }
 
 function Format-Window($minutes) {
-    if ($null -eq $minutes) { return 'Fenêtre de consommation' }
-    if ($minutes % 1440 -eq 0) { return "Fenêtre de $($minutes / 1440) jours" }
-    if ($minutes % 60 -eq 0) { return "Fenêtre de $($minutes / 60) heures" }
-    return "Fenêtre de $minutes minutes"
+    if ($null -eq $minutes) { return 'Usage window' }
+    if ($minutes % 1440 -eq 0) { return "$($minutes / 1440)-day window" }
+    if ($minutes % 60 -eq 0) { return "$($minutes / 60)-hour window" }
+    return "$minutes-minute window"
 }
 
 function Format-Delay([double]$seconds) {
-    if ($seconds -lt 60) { return "moins d'une minute" }
+    if ($seconds -lt 60) { return "less than a minute" }
     $span = [TimeSpan]::FromSeconds($seconds)
-    if ($span.TotalDays -ge 1) { return "$([int][Math]::Floor($span.TotalDays)) j $($span.Hours) h" }
+    if ($span.TotalDays -ge 1) { return "$([int][Math]::Floor($span.TotalDays)) d $($span.Hours) h" }
     if ($span.TotalHours -ge 1) { return "$([int][Math]::Floor($span.TotalHours)) h $($span.Minutes) min" }
     return "$([int][Math]::Floor($span.TotalMinutes)) min"
 }
@@ -61,14 +61,14 @@ function Add-QuotaCard($limit, $quota) {
     $tone = '#F2F2F2'
     if ($quota.expired -or $quota.stale) { $tone = '#999999' }
     $value = '—'
-    if (-not $quota.expired) { $value = "$($quota.usedPercent.ToString('0.#')) %" }
+    if (-not $quota.expired) { $value = "$($quota.usedPercent.ToString('0.#', [Globalization.CultureInfo]::InvariantCulture))%" }
     $number = New-Text $value 38 $tone
     $number.FontWeight = 'SemiBold'
     $number.Margin = '0,2,0,0'
     [void]$stack.Children.Add($number)
-    $detail = "utilisés · $($quota.lastRemainingPercent) % restants au dernier relevé"
-    if ($quota.expired) { $detail = "En attente d’un relevé après remise à zéro (dernière conso : $($quota.usedPercent) %)." }
-    elseif ($quota.stale) { $detail += ' · relevé ancien' }
+    $detail = "used · $($quota.lastRemainingPercent)% remaining at last snapshot"
+    if ($quota.expired) { $detail = "Waiting for a snapshot after reset (last usage: $($quota.usedPercent)%)." }
+    elseif ($quota.stale) { $detail += ' · old snapshot' }
     [void]$stack.Children.Add((New-Text $detail 11 '#A0A0A0'))
 
     $bar = New-Object Windows.Controls.ProgressBar
@@ -80,16 +80,16 @@ function Add-QuotaCard($limit, $quota) {
     $bar.Value = 0
     if (-not $quota.expired) { $bar.Value = $quota.usedPercent }
     [void]$stack.Children.Add($bar)
-    $resetText = 'Date de remise à zéro non fournie.'
+    $resetText = 'Reset time unavailable.'
     if ($null -ne $quota.resetsAt) {
         $reset = [DateTimeOffset]::FromUnixTimeSeconds([long]$quota.resetsAt).LocalDateTime
-        $resetText = "Remise à zéro : $($reset.ToString('dd/MM à HH:mm'))"
-        if (-not $quota.expired) { $resetText += " · dans $(Format-Delay ($reset - (Get-Date)).TotalSeconds)" }
-        else { $resetText += ' · échéance passée' }
+        $resetText = "Resets: $($reset.ToString('dd MMM HH:mm', [Globalization.CultureInfo]::InvariantCulture))"
+        if (-not $quota.expired) { $resetText += " · in $(Format-Delay ($reset - (Get-Date)).TotalSeconds)" }
+        else { $resetText += ' · reset time passed' }
     }
     [void]$stack.Children.Add((New-Text $resetText 11 '#A0A0A0'))
     $observed = [DateTimeOffset]::Parse($limit.observedAt).LocalDateTime
-    [void]$stack.Children.Add((New-Text "Relevé du $($observed.ToString('dd/MM à HH:mm:ss'))" 10 '#888888'))
+    [void]$stack.Children.Add((New-Text "Snapshot: $($observed.ToString('dd MMM HH:mm:ss', [Globalization.CultureInfo]::InvariantCulture))" 10 '#888888'))
     $card.Child = $stack
     [void]$script:cards.Children.Add($card)
 }
@@ -99,24 +99,24 @@ function Render-Snapshot($snapshot) {
     $plans = @($snapshot.limits | ForEach-Object { $_.plan } | Where-Object { $_ } | Select-Object -Unique)
     $script:plan.Text = if ($plans.Count) { ($plans -join ' / ').ToUpperInvariant() } else { 'LOCAL' }
     if ($snapshot.status -ne 'ready') {
-        $text = 'Aucun relevé de quota disponible. Utilisez Codex avec votre compte ChatGPT, puis laissez cette fenêtre ouverte.'
-        if ($snapshot.status -eq 'error') { $text = 'Lecture impossible. Fermez puis relancez Codex Status.' }
+        $text = 'No quota snapshot available. Use Codex with your ChatGPT account and keep this window open.'
+        if ($snapshot.status -eq 'error') { $text = 'Unable to read usage. Close and restart Codex Status.' }
         [void]$script:cards.Children.Add((New-Text $text 14))
     }
     foreach ($limit in $snapshot.limits) {
         Add-QuotaCard $limit $limit.primary
         Add-QuotaCard $limit $limit.secondary
     }
-    $script:updated.Text = "Lu à $((Get-Date).ToString('HH:mm:ss')) · $($snapshot.filesScanned) journaux locaux"
-    if ($Demo) { $script:updated.Text = 'Démonstration · données fictives · aucune session lue' }
-    if ($snapshot.unreadableFiles -gt 0) { $script:updated.Text += " · $($snapshot.unreadableFiles) illisible(s)" }
+    $script:updated.Text = "Read at $((Get-Date).ToString('HH:mm:ss')) · $($snapshot.filesScanned) local logs"
+    if ($Demo) { $script:updated.Text = 'Demo · sample data · no sessions read' }
+    if ($snapshot.unreadableFiles -gt 0) { $script:updated.Text += " · $($snapshot.unreadableFiles) unreadable" }
     $main = @($snapshot.limits | Where-Object { $_.id -eq 'codex' } | Select-Object -First 1)
     $tooltip = 'Codex Status'
     if ($main.Count) {
         foreach ($q in @($main[0].primary, $main[0].secondary)) {
             if ($null -ne $q) {
                 $used = if ($q.expired) { '?' } else { "$($q.usedPercent)%" }
-                $tooltip += " | $($q.windowMinutes) min : $used utilises"
+                $tooltip += " | $($q.windowMinutes) min : $used used"
             }
         }
     }
@@ -128,7 +128,7 @@ function New-DemoSnapshot {
     return [pscustomobject]@{
         status = 'ready'; filesScanned = 0; unreadableFiles = 0
         limits = @([pscustomobject]@{
-            id = 'codex'; name = 'codex'; plan = 'Démo'; observedAt = $now.ToString('o')
+            id = 'codex'; name = 'codex'; plan = 'Demo'; observedAt = $now.ToString('o')
             primary = [pscustomobject]@{
                 windowMinutes = 300; usedPercent = 37; lastRemainingPercent = 63
                 remainingPercent = 63; resetsAt = $now.AddHours(3).AddMinutes(24).ToUnixTimeSeconds()
@@ -157,7 +157,7 @@ try {
     $xml = [Xml.XmlReader]::Create([IO.StringReader]::new($xaml))
     $window = [Windows.Markup.XamlReader]::Load($xml)
     $xml.Dispose()
-    if ($Demo) { $window.Title = 'Codex Status — Démonstration' }
+    if ($Demo) { $window.Title = 'Codex Status — Demo' }
     $iconPath = Join-Path $PSScriptRoot 'assets\codex-status.ico'
     $window.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([Uri]::new($iconPath))
     $application = [Windows.Application]::new()
@@ -172,8 +172,8 @@ try {
     $tray.Text = 'Codex Status'
     $tray.Visible = -not $SmokeTest
     $menu = New-Object System.Windows.Forms.ContextMenuStrip
-    $openItem = $menu.Items.Add('Ouvrir Codex Status')
-    $quitItem = $menu.Items.Add('Quitter')
+    $openItem = $menu.Items.Add('Open Codex Status')
+    $quitItem = $menu.Items.Add('Quit')
     $tray.ContextMenuStrip = $menu
     $show = { $window.Show(); $window.WindowState = 'Normal'; [void]$window.Activate() }
     $tray.add_MouseClick({ param($sender, $eventArgs) if ($eventArgs.Button -eq 'Left') { & $show } })
@@ -221,7 +221,7 @@ try {
                 $line = $script:nextLine.GetAwaiter().GetResult()
                 if ($null -eq $line) {
                     $timer.Stop()
-                    $updated.Text = 'Lecteur arrêté. Fermez puis relancez la fenêtre.'
+                    $updated.Text = 'Reader stopped. Close and reopen the window.'
                     if ($SmokeTest) { $window.Close() }
                     return
                 }
@@ -231,13 +231,13 @@ try {
                 if ($SmokeTest) { $window.Close() }
             }
         } catch {
-            $updated.Text = "Erreur de lecture : $($_.Exception.Message)"
+            $updated.Text = "Read error: $($_.Exception.Message)"
             if ($SmokeTest) { $window.Close() }
         }
     })
     $timer.Start()
     [void]$application.Run($window)
-    if ($SmokeTest -and -not $script:received) { throw 'Aucun relevé reçu pendant le test de la fenêtre.' }
+    if ($SmokeTest -and -not $script:received) { throw 'No snapshot received during the window smoke test.' }
 } catch {
     if ($SmokeTest) { throw }
     [void][Windows.MessageBox]::Show($_.Exception.Message, 'Codex Status', 'OK', 'Error')

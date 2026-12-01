@@ -12,7 +12,7 @@ if (args.some((arg, i) => !['--watch', '--codex-home'].includes(arg) && !(homeIn
 const reader = createQuotaReader(homeIndex === -1 ? {} : { codexHome: args[homeIndex + 1] });
 function refresh() {
   try { process.stdout.write(`${JSON.stringify(reader.getSnapshot())}\n`); }
-  catch { process.stdout.write(`${JSON.stringify({ status: 'error', limits: [], message: 'Lecture des relevés impossible.' })}\n`); }
+  catch { process.stdout.write(`${JSON.stringify({ status: 'error', limits: [], message: 'Unable to read quota snapshots.' })}\n`); }
 }
 refresh();
 if (args.includes('--watch')) {

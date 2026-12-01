@@ -1,52 +1,52 @@
 <p align="center">
-  <img src="windows/assets/codex-status.svg" width="64" height="64" alt="Icône Codex Status">
+  <img src="windows/assets/codex-status.svg" width="64" height="64" alt="Codex Status icon">
 </p>
 
 <h1 align="center">Codex Status</h1>
-<p align="center"><strong>Votre consommation Codex, dans une petite fenêtre Windows.</strong></p>
-<p align="center">Interface monochrome · Zone de notification · Données locales</p>
+<p align="center"><strong>Your Codex usage, in a compact Windows app.</strong></p>
+<p align="center">Monochrome interface · System tray · Local data</p>
 
 <p align="center">
-  <img alt="Windows 10 et 11 x64" src="https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-202020?style=flat-square">
-  <img alt="Node.js 18 ou plus" src="https://img.shields.io/badge/Node.js-%E2%89%A5%2018-202020?style=flat-square">
-  <a href="LICENSE"><img alt="Licence MIT" src="https://img.shields.io/badge/Licence-MIT-202020?style=flat-square"></a>
+  <img alt="Windows 10 and 11 x64" src="https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-202020?style=flat-square">
+  <img alt="Node.js 18 or later" src="https://img.shields.io/badge/Node.js-%E2%89%A5%2018-202020?style=flat-square">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/License-MIT-202020?style=flat-square"></a>
 </p>
 
-**Codex Status** affiche les quotas utilisés, les pourcentages restants et les prochaines remises à zéro, sans quitter votre bureau Windows. Les barres se remplissent au fil de votre consommation.
+**Codex Status** keeps used quotas, remaining percentages, and upcoming reset times within reach on your Windows desktop. Progress bars fill as you use your quota.
 
-Ce fork ajoute une application **Windows native WPF** au projet [codex-usage-monitor de harveyxiacn](https://github.com/harveyxiacn/codex-usage-monitor). Le CLI, les hooks et la version Electron d’origine sont conservés. Il s’agit d’un projet communautaire indépendant, sans affiliation à OpenAI.
+This fork adds a **native Windows WPF app** to [harveyxiacn’s codex-usage-monitor](https://github.com/harveyxiacn/codex-usage-monitor). The original CLI, hooks, and Electron app are retained. This is an independent community project, not affiliated with OpenAI.
 
 <p align="center">
-  <img src="docs/images/codex-status-windows.jpg" width="476" alt="Codex Status : interface monochrome avec consommation sur 5 heures et 7 jours">
+  <img src="docs/images/codex-status-windows.jpg" width="476" alt="Codex Status showing a monochrome interface with 5-hour and 7-day usage windows">
 </p>
-<p align="center"><em>Capture réelle de l’application en mode démonstration. Les valeurs sont fictives ; aucune donnée de compte n’est utilisée.</em></p>
+<p align="center"><em>Actual app screenshot in demo mode. All values are fictional; no account data is used.</em></p>
 
-## Fonctionnalités
+## Features
 
-| Fonction | Ce que vous obtenez |
+| Feature | What it does |
 | --- | --- |
-| **Consommation visible** | Pourcentage utilisé et barre qui se remplit ; le restant apparaît en second plan. |
-| **Fenêtres de quota** | Cartes distinctes pour les fenêtres fournies par Codex, notamment 5 heures et 7 jours lorsqu’elles sont présentes. |
-| **Remise à zéro** | Date, heure locale et temps restant jusqu’à l’échéance annoncée. |
-| **Zone de notification** | Icône monochrome près de l’horloge, réouverture au clic et menu « Quitter ». |
-| **Fermeture discrète** | La croix et le bouton Réduire masquent la fenêtre ; le suivi reste actif. |
-| **Toujours visible** | Option pour garder la fenêtre au-dessus des autres applications. |
-| **Démarrage Windows** | Lancement réduit à l’ouverture de session, sur activation explicite. |
-| **Instance unique** | Relancer l’application rappelle la fenêtre existante au lieu de créer un doublon. |
-| **Actualisation** | Relecture automatique toutes les 5 secondes et bouton d’actualisation manuelle. |
-| **Plusieurs conversations** | Sélection du relevé de quota le plus récent parmi les sessions locales, sans additionner les pourcentages. |
-| **Relevés périmés** | Mention « relevé ancien » après 15 minutes ; attente d’un nouveau relevé après l’échéance. |
-| **Sortie JSON** | Commande indépendante pour intégrer les quotas à un autre outil local. |
+| **Usage at a glance** | Shows the used percentage and a filling progress bar, with remaining quota underneath. |
+| **Quota windows** | Separate cards for the windows reported by Codex, including 5 hours and 7 days when available. |
+| **Reset countdown** | Shows the local reset date and time, plus the time until the reported reset. |
+| **System tray** | Monochrome icon near the clock, click to reopen, and a Quit menu item. |
+| **Close to tray** | Closing or minimizing hides the window while monitoring continues. |
+| **Always on top** | Optional setting to keep the window above other apps. |
+| **Windows startup** | Optional launch at sign-in, hidden in the system tray. |
+| **Single instance** | Launching the app again restores the existing window instead of creating a duplicate. |
+| **Automatic refresh** | Rereads local snapshots every 5 seconds, with a manual Refresh button. |
+| **Multiple conversations** | Uses the newest quota snapshot across local sessions without adding their percentages together. |
+| **Old snapshots** | Marks snapshots older than 15 minutes and waits for a new snapshot after a reset deadline. |
+| **JSON output** | Standalone command for integrating quota data with another local tool. |
 
-## Installation rapide
+## Quick start
 
-### Prérequis
+### Requirements
 
-- Windows 10 ou 11 **x64** avec Windows PowerShell 5.1 et .NET Framework 4.7.2 ou ultérieur.
-- **Node.js 18 ou plus**, installé dans le PATH. Le runtime de certaines installations de Codex est également détecté automatiquement.
-- Des sessions Codex locales contenant des événements de quota ; les comptes ou modes qui ne fournissent pas ces événements restent en attente.
+- Windows 10 or 11 **x64**, with Windows PowerShell 5.1 and .NET Framework 4.7.2 or later.
+- **Node.js 18 or later** in your PATH. The runtime bundled with some Codex installations is also detected automatically.
+- Local Codex session logs containing quota events. Accounts or modes that do not report those events remain in the waiting state.
 
-La fenêtre native ne nécessite **ni Electron ni installation npm**. Le dépôt contient les sources : le petit lanceur `.exe` se compile localement avec le compilateur .NET Framework de Windows.
+The native app requires **neither Electron nor npm install**. This repository contains source code: build the small `.exe` launcher locally using the .NET Framework compiler included with Windows.
 
 ```powershell
 git clone https://github.com/ALC244/codex-usage-monitor.git
@@ -55,106 +55,106 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File windows/Build-Launcher.p
 .\windows\CodexStatus.exe
 ```
 
-Les scripts de lancement `windows/Lancer Codex Status.cmd` et `windows/Lancer Codex Status.vbs` sont aussi disponibles. Aucun droit administrateur n’est requis pour l’usage normal.
+You can also use `windows/Launch Codex Status.cmd` or `windows/Launch Codex Status.vbs`. Normal use does not require administrator privileges.
 
-Conservez l’exécutable avec les fichiers du projet : il charge l’interface et le lecteur présents dans ce dossier. Le paramètre `ExecutionPolicy Bypass` des commandes ci-dessus s’applique au processus lancé ; il ne modifie pas la stratégie PowerShell globale de Windows.
+Keep the executable alongside the project files: it loads the interface and reader from this folder. The `ExecutionPolicy Bypass` argument applies to the launched process; it does not change the global Windows PowerShell execution policy.
 
-## Utilisation au quotidien
+## Everyday use
 
-- **Actualiser** relit immédiatement les relevés locaux.
-- **Toujours visible** garde la fenêtre au premier plan.
-- **Croix / Réduire** masque la fenêtre en conservant l’icône près de l’horloge.
-- **Clic gauche sur l’icône** affiche la fenêtre.
-- **Clic droit → Quitter** arrête l’application et le lecteur de journaux.
+- **Refresh** rereads the local quota snapshots immediately.
+- **Always on top** keeps the window above other applications.
+- **Close / Minimize** hides the window and keeps the tray icon available.
+- **Left-click the tray icon** to restore the window.
+- **Right-click → Quit** to stop the app and its log reader.
 
-Windows peut ranger l’icône dans les icônes masquées de la zone de notification.
+Windows may place the tray icon in the hidden-icons area.
 
-### Raccourci Bureau et démarrage Windows
+### Desktop shortcut and Windows startup
 
-Pour créer le raccourci Bureau et activer le démarrage automatique :
+To create a desktop shortcut and enable launch at sign-in:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File windows/Install-Shortcuts.ps1
 ```
 
-Pour gérer uniquement le démarrage à l’ouverture de session :
+To manage startup separately:
 
 ```powershell
-# Activer : l’application démarre réduite dans la zone de notification.
+# Enable: start hidden in the system tray at sign-in.
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File windows/Set-Autostart.ps1 -Action Enable
 
-# Vérifier l’état.
+# Check the current setting.
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File windows/Set-Autostart.ps1 -Action Status
 
-# Désactiver.
+# Disable.
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File windows/Set-Autostart.ps1 -Action Disable
 ```
 
-Ces commandes agissent sur les raccourcis de l’utilisateur courant. Aucun service Windows n’est installé. Si vous déplacez le dossier, recréez les raccourcis depuis son nouvel emplacement.
+These commands manage shortcuts for the current Windows user. No Windows service is installed. If you move the project folder, recreate the shortcuts from the new location.
 
-### Mode démonstration
+### Demo mode
 
 ```powershell
 .\windows\CodexStatus.exe --demo
 ```
 
-Ce mode affiche des valeurs fictives, identifiées « DÉMO », sans lire les sessions ni démarrer le lecteur Node. Il permet de découvrir l’interface et de produire des captures sans exposer de données réelles. Sa fenêtre se ferme complètement avec la croix.
+Demo mode shows fictional values labeled **DEMO**, without reading sessions or starting the Node reader. Use it to explore the interface or take screenshots without exposing real usage. Closing the demo window exits that demo instance.
 
-## Comment les quotas sont lus
+## How quotas are read
 
-Le lecteur parcourt les fichiers JSONL de `sessions` et `archived_sessions`, dans `CODEX_HOME` ou, par défaut, `%USERPROFILE%/.codex`. Il extrait les événements `token_count` contenant `rate_limits` et retient le relevé le plus récent selon sa date. Les différentes catégories de quotas sont conservées séparément.
+The reader scans JSONL files in `sessions` and `archived_sessions`, under `CODEX_HOME` or, by default, `%USERPROFILE%/.codex`. It extracts `token_count` events containing `rate_limits` and selects the newest snapshot by its timestamp. Different quota categories remain separate.
 
-**Ce sont des instantanés locaux, pas une interrogation en direct du compte.** Le bouton Actualiser relit les fichiers ; il ne demande pas de nouvelles données au serveur.
+**These are local snapshots, not live account queries.** Refresh rereads files; it does not request new data from the server.
 
-- Les durées de fenêtre viennent des relevés. Un quota journalier distinct n’est pas calculé lorsqu’il n’est pas fourni.
-- Une consommation effectuée sur une autre machine n’apparaît que lorsqu’un nouveau relevé local la reflète.
-- Après une échéance de remise à zéro, le pourcentage devient « — » jusqu’au prochain relevé. L’application n’invente pas une consommation remise à 0 %.
-- Si plusieurs comptes partagent le même dossier Codex, le compte associé à un ancien relevé n’est pas garanti. Utilisez un `CODEX_HOME` distinct par compte.
-- Une modification du format des journaux par Codex peut nécessiter une adaptation du lecteur.
+- Window durations come from the snapshots. A separate daily quota is not calculated when Codex does not report one.
+- Usage on another machine becomes visible only when a new local snapshot reflects it.
+- After a reported reset deadline, the percentage becomes “—” until a fresh snapshot arrives. The app does not invent a reset to 0% usage.
+- When several accounts share one Codex folder, an old snapshot cannot reliably be attributed to the current account. Use a separate `CODEX_HOME` for each account.
+- Changes to the Codex log format may require an update to the reader.
 
-## Confidentialité
+## Privacy
 
-Le suivi natif fonctionne localement : **aucun appel réseau, aucune télémétrie, aucune clé API à fournir et aucune requête au modèle**. Il ne lit pas `auth.json`.
+The native monitor runs locally: **no network calls, no telemetry, no API key to supply, and no model requests**. It does not read `auth.json`.
 
-Les journaux de conversation sont parcourus localement pour en extraire les quotas ; seuls les champs de quota nécessaires sont transmis à l’interface. Les fichiers d’authentification, les sessions réelles, les logs, les chemins locaux du runtime et les raccourcis sont exclus de Git. La capture de ce README utilise exclusivement des données de démonstration.
+Conversation logs are scanned locally to extract quota information; only the required quota fields are passed to the interface. Authentication files, real session logs, runtime paths, and Windows shortcuts are excluded from Git. The README screenshot uses demo data only.
 
-Les informations affichées et la sortie JSON peuvent toutefois révéler votre consommation : vérifiez vos captures avant de les partager. Plus de détails dans le [guide Windows](README.fr.md).
+Displayed values and JSON output can still reveal your usage: review screenshots before sharing them. See the [Windows guide](docs/WINDOWS.md) for additional details.
 
-## Sortie JSON et développement
+## JSON output and development
 
 ```powershell
-# Un instantané.
+# One snapshot.
 node bin/codex-quota.js
 
-# Un objet JSON par ligne, toutes les 5 secondes.
+# One JSON object per line, every 5 seconds.
 node bin/codex-quota.js --watch
 
-# Un autre dossier de données Codex.
-node bin/codex-quota.js --codex-home "C:\chemin\vers\.codex"
+# A custom Codex data folder.
+node bin/codex-quota.js --codex-home "C:\path\to\.codex"
 
-# Tests Node, sans dépendance npm.
+# Node tests, with no npm dependencies.
 node --test test/*.test.js
 
-# Test de la fenêtre avec des données de démonstration.
+# Window smoke test using demo data.
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File windows/Codex-Status.ps1 -SmokeTest -Demo
 ```
 
-Le JSON distingue `generatedAt` (date de lecture), `observedAt` (date du relevé), `usedPercent`, `remainingPercent`, `expired` et `stale`. En mode `--watch`, une ligne reçue sur stdin déclenche une relecture ; fermer stdin arrête le lecteur.
+The JSON distinguishes `generatedAt` (reader time), `observedAt` (snapshot time), `usedPercent`, `remainingPercent`, `expired`, and `stale`. In `--watch` mode, a line on stdin triggers a refresh; closing stdin stops the reader.
 
-### Organisation
+### Project layout
 
-| Dossier | Rôle |
+| Path | Purpose |
 | --- | --- |
-| `windows/` | Fenêtre WPF, lanceur C#, icônes et installation des raccourcis. |
-| `lib/quota.js` | Lecteur incrémental des relevés de quota. |
-| `bin/codex-quota.js` | Commande JSON utilisée par la fenêtre. |
-| `test/` | Tests du lecteur, du CLI et du projet d’origine ; données de test synthétiques. |
-| `desktop/` | Application Electron d’origine, optionnelle. |
-| `hooks/`, `.codex-plugin/` | Intégration Codex CLI d’origine. |
-| `docs/` | Documentation et capture de démonstration. |
+| `windows/` | WPF window, C# launcher, icons, and shortcut installers. |
+| `lib/quota.js` | Incremental quota snapshot reader. |
+| `bin/codex-quota.js` | JSON command used by the native window. |
+| `test/` | Reader, CLI, and upstream tests, using synthetic fixtures. |
+| `desktop/` | Original optional Electron app. |
+| `hooks/`, `.codex-plugin/` | Original Codex CLI integration. |
+| `docs/` | Documentation and demo screenshot. |
 
-## Projet d’origine et licence
+## Upstream project and license
 
-Ce fork est basé sur **[harveyxiacn/codex-usage-monitor](https://github.com/harveyxiacn/codex-usage-monitor)**. L’application Windows native, le lecteur dédié aux quotas et les outils de démarrage ont été ajoutés dans ce fork. La documentation du CLI et d’Electron est conservée dans [docs/UPSTREAM.md](docs/UPSTREAM.md).
+Based on **[harveyxiacn/codex-usage-monitor](https://github.com/harveyxiacn/codex-usage-monitor)**. This fork adds the native Windows app, a dedicated quota reader, and startup tools. The original CLI and Electron documentation is retained in [docs/UPSTREAM.md](docs/UPSTREAM.md).
 
-Distribué sous **[licence MIT](LICENSE)**. Le copyright et les mentions de licence du projet d’origine sont conservés.
+Distributed under the **[MIT license](LICENSE)**. The original project’s copyright and license notices are preserved.
