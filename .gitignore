@@ -6,7 +6,29 @@ dist/
 .DS_Store
 Thumbs.db
 *.log
+windows/CodexStatus.exe
+windows/CodexStatus*.exe
+windows/node-path.local.txt
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal
 .env
+.env.*
+!.env.example
+
+# Local Codex data and credentials must never be published.
+.codex/
+sessions/
+archived_sessions/
+auth.json
+auth.json.*
+*.jsonl
+!test/fixtures/*.jsonl
+
+# Local Windows shortcuts, private keys and installation caches.
+*.lnk
+*.pfx
+*.p12
+*.pem
+*.key
+.npm-cache/

@@ -1,279 +1,160 @@
-# codex-usage-monitor
+<p align="center">
+  <img src="windows/assets/codex-status.svg" width="64" height="64" alt="Icône Codex Status">
+</p>
 
-> A zero-dependency Codex CLI monitor for token usage, active model, reasoning
-> effort, context fill, cache hit rate, rolling limits, and API-equivalent cost.
+<h1 align="center">Codex Status</h1>
+<p align="center"><strong>Votre consommation Codex, dans une petite fenêtre Windows.</strong></p>
+<p align="center">Interface monochrome · Zone de notification · Données locales</p>
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Node >=18](https://img.shields.io/badge/node-%3E%3D18-43853d.svg)](package.json)
+<p align="center">
+  <img alt="Windows 10 et 11 x64" src="https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-202020?style=flat-square">
+  <img alt="Node.js 18 ou plus" src="https://img.shields.io/badge/Node.js-%E2%89%A5%2018-202020?style=flat-square">
+  <a href="LICENSE"><img alt="Licence MIT" src="https://img.shields.io/badge/Licence-MIT-202020?style=flat-square"></a>
+</p>
 
-## What it shows
+**Codex Status** affiche les quotas utilisés, les pourcentages restants et les prochaines remises à zéro, sans quitter votre bureau Windows. Les barres se remplissent au fil de votre consommation.
 
-Compact statusline:
+Ce fork ajoute une application **Windows native WPF** au projet [codex-usage-monitor de harveyxiacn](https://github.com/harveyxiacn/codex-usage-monitor). Le CLI, les hooks et la version Electron d’origine sont conservés. Il s’agit d’un projet communautaire indépendant, sans affiliation à OpenAI.
 
-```text
-GPT-5.4 mini | think medium | ctx ##--- 12% (1.2k/10k) | 5h ##--- 42% (4h 59m) | 7d #---- 15% (6d 23h) | turn in 1.2k out 200 reason 110 | Σ in 2.2k out 300 | cache ###-- 50% | API≈$0.0032
-```
+<p align="center">
+  <img src="docs/images/codex-status-windows.jpg" width="476" alt="Codex Status : interface monochrome avec consommation sur 5 heures et 7 jours">
+</p>
+<p align="center"><em>Capture réelle de l’application en mode démonstration. Les valeurs sont fictives ; aucune donnée de compte n’est utilisée.</em></p>
 
-Stop-hook box after a Codex turn:
+## Fonctionnalités
 
-```text
-+ codex-usage-monitor ------------------------------------------+
-| Model      GPT-5.4 mini  think medium  prolite                |
-| Limits     5h #####------- 42% (4h 59m)  |  7d ##---------- 15% |
-| Context    ctx #----------- 12% (1.2k/10k)                    |
-| This turn  turn in 1.2k out 200 reason 110                    |
-| Session    2.2k in  300 out  2 turns  cache 40.9%             |
-| Models     GPT-5.5 $0.0027  |  GPT-5.4 mini $0.0006          |
-| Cost       API≈$0.0032                                       |
-+---------------------------------------------------------------+
-```
-
-## Features
-
-- Reads Codex CLI session JSONL files from `~/.codex/sessions`.
-- Supports Codex `Stop` hooks through the bundled `hooks/hooks.json`.
-- Shows the active model and reasoning effort from `turn_context` records.
-- Shows latest-turn and session-total token usage from `token_count` events.
-- Computes cache hit rate from `cached_input_tokens / input_tokens`.
-- Shows context fill as latest request input tokens over `model_context_window`.
-- Shows Codex primary and secondary rolling limits when present.
-- Estimates API-equivalent cost from a bundled OpenAI pricing table.
-- Breaks cost down by model when a session uses multiple models.
-- Provides `summary`, `statusline`, `json`, `watch`, and `doctor` commands.
-- Provides an Electron desktop tray app for graphical Windows, macOS, and
-  Ubuntu sessions.
-- Keeps the CLI/plugin runtime on Node.js built-ins with no install step beyond
-  cloning the repo.
-- Keeps all data local. No telemetry, no network calls at runtime.
-
-## Continuous bottom monitor (recommended)
-
-Codex CLI 0.160.1 has an official `/statusline` picker and `tui.status_line`
-for built-in footer item IDs (model, context, limits, token counters, etc.).
-There is no documented custom-command footer interface for adding cache hit
-rate and API-equivalent cost. This project therefore uses a **separate bottom
-tmux pane in the same terminal**, leaving Codex's input in its original pane.
-A one-shot `statusline` or Stop-hook summary is not a persistent footer.
-
-On the machine running Codex, inside its tmux window:
-
-```bash
-codex-usage-monitor pane --file /absolute/path/to/current-session.jsonl
-codex-usage-monitor config --style detailed --interval 2
-codex-usage-monitor preview --file /absolute/path/to/current-session.jsonl
-```
-
-When invoked by Codex, `pane` can locate `CODEX_THREAD_ID` automatically.
-Outside Codex, supply `--file` explicitly. It never silently selects a historical
-session for the pane. Repeated `pane` calls reuse the existing monitor.
-Select the monitor and press `q` or Ctrl-C to close it. Codex keeps running.
-
-Styles: `classic`, `minimal` (no bars), `compact` (short bars),
-`detailed` (extra request detail), `ascii` (ASCII bars, no color), and
-`mono` (no color). Preview uses local data, not invented usage.
-Live panes reload configuration every tick. CLI flags override environment
-variables, which override the saved config, then defaults.
-
-Config: `~/.config/codex-usage-monitor/config.json`, overridable with
-`CODEX_USAGE_MONITOR_CONFIG`. Each update backs up the prior file as
-`config.json.bak-TIMESTAMP-PID`. Invalid config is preserved, never overwritten.
-Environment overrides: `CODEX_USAGE_MONITOR_STYLE` and
-`CODEX_USAGE_MONITOR_INTERVAL` (1–3600 seconds).
-
-Standalone `watch --interval 5` stays alive and emits newline-separated
-snapshots when redirected. For a persistent terminal display, use `pane`;
-`watch --pane` owns its dedicated terminal screen and must not be injected into
-Codex's input pane. Output is clipped to pane dimensions and terminal control
-characters from session data are removed.
-
-The header displays refresh time/counter and the last transcript update time.
-Quota data is the most recent Codex log snapshot, not a live server query;
-a passed reset time does not imply that the server has refreshed the quota.
-No API requests, authentication reads or model quota are needed.
-
-### Oracle / Windows workflow
-
-Keep source and project tests in `E:\\Project\\codex-usage-monitor`.
-Deploy only `bin/codex-usage-monitor.js` and `lib/{config,format,pane,pricing,session}.js`
-to Oracle's current user's runtime directory (for example
-`~/.local/share/codex-usage-monitor`), with a launcher in `~/.local/bin`.
-Preserve existing runtime/config backups before replacement.
-Do not deploy Windows session history, Electron, node_modules, hooks or credentials.
-The monitor reads sessions on the machine where it runs; for harvey on Oracle,
-that is harvey's own `~/.codex/sessions` (or `CODEX_HOME`).
-
-### Optional after-turn summaries
-
-The existing Stop/PostToolUse hooks remain optional summaries. They do not
-implement a persistent footer. Keep direct TTY writes disabled to avoid
-overlapping Codex input. The tmux workflow does not install these hooks.
-
-## Desktop Tray App
-
-The desktop app runs as an Electron tray or menu bar monitor on Windows, macOS,
-and Ubuntu graphical desktops. It starts hidden when the platform tray is
-available; click the tray icon to open the compact usage panel. On Linux
-desktop sessions without a tray or app indicator area, the same panel opens as
-a normal window.
-
-Install development dependencies and start the desktop app:
-
-```bash
-npm install
-npm run desktop
-```
-
-Package an unpacked desktop app for the current platform:
-
-```bash
-npm run desktop:package
-```
-
-Build installer artifacts for the current platform when your environment has
-the required signing and packaging privileges:
-
-```bash
-npm run desktop:dist
-```
-
-The desktop app does not consume model quota. It reads local Codex session JSONL
-files from `CODEX_HOME` or `~/.codex`, summarizes them on the same machine, and
-does not call OpenAI APIs, model endpoints, telemetry services, or runtime price
-update services.
-
-Desktop environment variables:
-
-| Variable | Effect |
+| Fonction | Ce que vous obtenez |
 | --- | --- |
-| `CODEX_USAGE_MONITOR_DESKTOP_INTERVAL_SECONDS=N` | Refresh the desktop snapshot every `N` seconds. Default: 5. |
-| `CODEX_HOME=PATH` | Read Codex sessions from a custom home directory. |
+| **Consommation visible** | Pourcentage utilisé et barre qui se remplit ; le restant apparaît en second plan. |
+| **Fenêtres de quota** | Cartes distinctes pour les fenêtres fournies par Codex, notamment 5 heures et 7 jours lorsqu’elles sont présentes. |
+| **Remise à zéro** | Date, heure locale et temps restant jusqu’à l’échéance annoncée. |
+| **Zone de notification** | Icône monochrome près de l’horloge, réouverture au clic et menu « Quitter ». |
+| **Fermeture discrète** | La croix et le bouton Réduire masquent la fenêtre ; le suivi reste actif. |
+| **Toujours visible** | Option pour garder la fenêtre au-dessus des autres applications. |
+| **Démarrage Windows** | Lancement réduit à l’ouverture de session, sur activation explicite. |
+| **Instance unique** | Relancer l’application rappelle la fenêtre existante au lieu de créer un doublon. |
+| **Actualisation** | Relecture automatique toutes les 5 secondes et bouton d’actualisation manuelle. |
+| **Plusieurs conversations** | Sélection du relevé de quota le plus récent parmi les sessions locales, sans additionner les pourcentages. |
+| **Relevés périmés** | Mention « relevé ancien » après 15 minutes ; attente d’un nouveau relevé après l’échéance. |
+| **Sortie JSON** | Commande indépendante pour intégrer les quotas à un autre outil local. |
 
-## Install
+## Installation rapide
 
-Clone the repo:
+### Prérequis
 
-```bash
-git clone https://github.com/harveyxiacn/codex-usage-monitor.git ~/.codex/plugins/codex-usage-monitor
-```
+- Windows 10 ou 11 **x64** avec Windows PowerShell 5.1 et .NET Framework 4.7.2 ou ultérieur.
+- **Node.js 18 ou plus**, installé dans le PATH. Le runtime de certaines installations de Codex est également détecté automatiquement.
+- Des sessions Codex locales contenant des événements de quota ; les comptes ou modes qui ne fournissent pas ces événements restent en attente.
 
-Run it manually:
-
-```bash
-node ~/.codex/plugins/codex-usage-monitor/bin/codex-usage-monitor.js summary
-node ~/.codex/plugins/codex-usage-monitor/bin/codex-usage-monitor.js statusline
-node ~/.codex/plugins/codex-usage-monitor/bin/codex-usage-monitor.js watch
-```
-
-On Windows, use an absolute path:
+La fenêtre native ne nécessite **ni Electron ni installation npm**. Le dépôt contient les sources : le petit lanceur `.exe` se compile localement avec le compilateur .NET Framework de Windows.
 
 ```powershell
-node C:\Users\YourName\.codex\plugins\codex-usage-monitor\bin\codex-usage-monitor.js summary
+git clone https://github.com/ALC244/codex-usage-monitor.git
+cd codex-usage-monitor
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File windows/Build-Launcher.ps1
+.\windows\CodexStatus.exe
 ```
 
-## Codex Hook Setup
+Les scripts de lancement `windows/Lancer Codex Status.cmd` et `windows/Lancer Codex Status.vbs` sont aussi disponibles. Aucun droit administrateur n’est requis pour l’usage normal.
 
-The plugin includes `hooks/hooks.json`, which runs `bin/on-stop.js` after
-Codex `Stop` events. The hook writes machine-readable JSON to stdout and the
-human summary box to stderr, so it stays compatible with Codex hook output.
+Conservez l’exécutable avec les fichiers du projet : il charge l’interface et le lecteur présents dans ce dossier. Le paramètre `ExecutionPolicy Bypass` des commandes ci-dessus s’applique au processus lancé ; il ne modifie pas la stratégie PowerShell globale de Windows.
 
-If you install it as a Codex plugin, the hook bundle is already included.
-For a direct config install, add this to your Codex config:
+## Utilisation au quotidien
 
-```toml
-[[hooks.Stop]]
-matcher = "*"
+- **Actualiser** relit immédiatement les relevés locaux.
+- **Toujours visible** garde la fenêtre au premier plan.
+- **Croix / Réduire** masque la fenêtre en conservant l’icône près de l’horloge.
+- **Clic gauche sur l’icône** affiche la fenêtre.
+- **Clic droit → Quitter** arrête l’application et le lecteur de journaux.
 
-[[hooks.Stop.hooks]]
-type = "command"
-command = "node C:/Users/YourName/.codex/plugins/codex-usage-monitor/bin/on-stop.js"
-timeout = 30
+Windows peut ranger l’icône dans les icônes masquées de la zone de notification.
+
+### Raccourci Bureau et démarrage Windows
+
+Pour créer le raccourci Bureau et activer le démarrage automatique :
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File windows/Install-Shortcuts.ps1
 ```
 
-Restart Codex after changing plugin or hook config.
+Pour gérer uniquement le démarrage à l’ouverture de session :
 
-## CLI
+```powershell
+# Activer : l’application démarre réduite dans la zone de notification.
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File windows/Set-Autostart.ps1 -Action Enable
 
-```bash
-codex-usage-monitor summary [--file session.jsonl]
-codex-usage-monitor statusline [--file session.jsonl]
-codex-usage-monitor json [--file session.jsonl]
-codex-usage-monitor watch [--interval 5]
-codex-usage-monitor doctor
+# Vérifier l’état.
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File windows/Set-Autostart.ps1 -Action Status
+
+# Désactiver.
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File windows/Set-Autostart.ps1 -Action Disable
 ```
 
-Options:
+Ces commandes agissent sur les raccourcis de l’utilisateur courant. Aucun service Windows n’est installé. Si vous déplacez le dossier, recréez les raccourcis depuis son nouvel emplacement.
 
-| Option | Effect |
+### Mode démonstration
+
+```powershell
+.\windows\CodexStatus.exe --demo
+```
+
+Ce mode affiche des valeurs fictives, identifiées « DÉMO », sans lire les sessions ni démarrer le lecteur Node. Il permet de découvrir l’interface et de produire des captures sans exposer de données réelles. Sa fenêtre se ferme complètement avec la croix.
+
+## Comment les quotas sont lus
+
+Le lecteur parcourt les fichiers JSONL de `sessions` et `archived_sessions`, dans `CODEX_HOME` ou, par défaut, `%USERPROFILE%/.codex`. Il extrait les événements `token_count` contenant `rate_limits` et retient le relevé le plus récent selon sa date. Les différentes catégories de quotas sont conservées séparément.
+
+**Ce sont des instantanés locaux, pas une interrogation en direct du compte.** Le bouton Actualiser relit les fichiers ; il ne demande pas de nouvelles données au serveur.
+
+- Les durées de fenêtre viennent des relevés. Un quota journalier distinct n’est pas calculé lorsqu’il n’est pas fourni.
+- Une consommation effectuée sur une autre machine n’apparaît que lorsqu’un nouveau relevé local la reflète.
+- Après une échéance de remise à zéro, le pourcentage devient « — » jusqu’au prochain relevé. L’application n’invente pas une consommation remise à 0 %.
+- Si plusieurs comptes partagent le même dossier Codex, le compte associé à un ancien relevé n’est pas garanti. Utilisez un `CODEX_HOME` distinct par compte.
+- Une modification du format des journaux par Codex peut nécessiter une adaptation du lecteur.
+
+## Confidentialité
+
+Le suivi natif fonctionne localement : **aucun appel réseau, aucune télémétrie, aucune clé API à fournir et aucune requête au modèle**. Il ne lit pas `auth.json`.
+
+Les journaux de conversation sont parcourus localement pour en extraire les quotas ; seuls les champs de quota nécessaires sont transmis à l’interface. Les fichiers d’authentification, les sessions réelles, les logs, les chemins locaux du runtime et les raccourcis sont exclus de Git. La capture de ce README utilise exclusivement des données de démonstration.
+
+Les informations affichées et la sortie JSON peuvent toutefois révéler votre consommation : vérifiez vos captures avant de les partager. Plus de détails dans le [guide Windows](README.fr.md).
+
+## Sortie JSON et développement
+
+```powershell
+# Un instantané.
+node bin/codex-quota.js
+
+# Un objet JSON par ligne, toutes les 5 secondes.
+node bin/codex-quota.js --watch
+
+# Un autre dossier de données Codex.
+node bin/codex-quota.js --codex-home "C:\chemin\vers\.codex"
+
+# Tests Node, sans dépendance npm.
+node --test test/*.test.js
+
+# Test de la fenêtre avec des données de démonstration.
+powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File windows/Codex-Status.ps1 -SmokeTest -Demo
+```
+
+Le JSON distingue `generatedAt` (date de lecture), `observedAt` (date du relevé), `usedPercent`, `remainingPercent`, `expired` et `stale`. En mode `--watch`, une ligne reçue sur stdin déclenche une relecture ; fermer stdin arrête le lecteur.
+
+### Organisation
+
+| Dossier | Rôle |
 | --- | --- |
-| `--file PATH` | Read a specific Codex session JSONL file. |
-| `--codex-home PATH` | Override `CODEX_HOME` / `~/.codex`. |
-| `--ascii` | Use ASCII progress bars. |
-| `--no-color` | Disable ANSI color. |
+| `windows/` | Fenêtre WPF, lanceur C#, icônes et installation des raccourcis. |
+| `lib/quota.js` | Lecteur incrémental des relevés de quota. |
+| `bin/codex-quota.js` | Commande JSON utilisée par la fenêtre. |
+| `test/` | Tests du lecteur, du CLI et du projet d’origine ; données de test synthétiques. |
+| `desktop/` | Application Electron d’origine, optionnelle. |
+| `hooks/`, `.codex-plugin/` | Intégration Codex CLI d’origine. |
+| `docs/` | Documentation et capture de démonstration. |
 
-Environment variables:
+## Projet d’origine et licence
 
-| Variable | Effect |
-| --- | --- |
-| `CODEX_USAGE_MONITOR_ASCII=1` | Use ASCII bars in all output. |
-| `CODEX_USAGE_MONITOR_NO_COLOR=1` | Disable ANSI colors. |
-| `CODEX_USAGE_MONITOR_QUIET=1` | Silence the Stop-hook summary box. |
-| `CODEX_USAGE_MONITOR_HOOK_INTERVAL_SECONDS=N` | Show the Stop-hook box at most once every `N` seconds. Unset means every turn. |
-| `CODEX_USAGE_MONITOR_WORK_INTERVAL_SECONDS=N` | Show the work-in-progress hook box at most once every `N` seconds. Default: 300. |
-| `CODEX_USAGE_MONITOR_DESKTOP_INTERVAL_SECONDS=N` | Refresh the desktop tray app at most once every `N` seconds. Default: 5. |
-| `CODEX_USAGE_MONITOR_DIRECT_TTY=1` | Enable direct terminal writes from hooks when hook stderr is hidden. Off by default to avoid overlapping Codex terminal input. |
-| `CODEX_USAGE_MONITOR_MAX_BYTES=N` | Skip transcript files larger than `N` bytes. Default: 50 MB. |
+Ce fork est basé sur **[harveyxiacn/codex-usage-monitor](https://github.com/harveyxiacn/codex-usage-monitor)**. L’application Windows native, le lecteur dédié aux quotas et les outils de démarrage ont été ajoutés dans ce fork. La documentation du CLI et d’Electron est conservée dans [docs/UPSTREAM.md](docs/UPSTREAM.md).
 
-## Pricing Notes
-
-Every cost is labeled **API 等价估算** (API-equivalent estimate), using
-**Standard API** text-token prices verified 2026-10-08, not the subscription bill.
-Rates and sources are in `lib/pricing.js` and [docs/MONITOR.md](docs/MONITOR.md).
-
-Only exact, explicitly verified model IDs are priced. Unknown IDs, provider
-prefixes, undocumented snapshots, missing usage, or ambiguous cumulative gaps
-display **不可估算** (unavailable), with JSON `usd: null`. Known-model subtotals
-remain available as `knownUsd`; they are never presented as a complete total.
-
-Cached reads are separated from uncached input; cache writes are priced when
-reported and supported. Reasoning tokens are already included in output and
-are not billed twice. GPT-6 request-level long-context multipliers are applied
-above 272k input tokens. GPT-5.4/5.5 long-context session repricing is conservatively
-unavailable. Fast-mode premiums, regions and tool charges are excluded.
-
-## How It Works
-
-Codex session logs contain records like:
-
-- `session_meta`: session id, cwd, CLI version.
-- `turn_context`: model, reasoning effort, context window.
-- `event_msg` with `type: "token_count"`: latest and cumulative token usage,
-  rolling limits, plan type.
-
-The monitor reads those records locally, keeps the latest total usage snapshot,
-uses cumulative high-water deltas (deduplicating repeated events) in per-model buckets, then renders either a single line,
-a box, or JSON.
-
-See [docs/DESIGN.md](docs/DESIGN.md) for the full architecture.
-
-## Tests
-
-```bash
-npm test
-```
-
-The suite covers:
-
-- OpenAI pricing and unknown-model handling.
-- Codex JSONL summarization.
-- Formatter output for statusline and Stop-hook box.
-- CLI and hook subprocess behavior.
-
-## Sources
-
-- Codex hooks documentation: https://developers.openai.com/codex/hooks
-- Codex plugin documentation: https://developers.openai.com/codex/plugins/build
-- OpenAI API pricing: https://developers.openai.com/api/docs/pricing
-
-## License
-
-MIT. See [LICENSE](LICENSE).
+Distribué sous **[licence MIT](LICENSE)**. Le copyright et les mentions de licence du projet d’origine sont conservés.
